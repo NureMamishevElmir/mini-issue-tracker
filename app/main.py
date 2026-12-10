@@ -9,6 +9,7 @@ from fastapi import FastAPI
 
 from app import db
 from app.api import health, issues, users
+from app.api.errors import register_error_handlers
 
 ENV_DB_PATH = "DATABASE_PATH"
 DEFAULT_DB_PATH = "data/app.db"
@@ -26,6 +27,7 @@ def create_app(db_path: str | PathLike[str] | None = None) -> FastAPI:
 
     app = FastAPI(title="Mini Issue Tracker")
     app.state.db_path = path
+    register_error_handlers(app)
     app.include_router(health.router)
     app.include_router(users.router)
     app.include_router(issues.router)
