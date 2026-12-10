@@ -5,7 +5,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Request
 
-from app.api.query_params import no_query_params, validate_path_id
+from app.api.query_params import (
+    no_query_params,
+    validate_path_id,
+    validate_query_params,
+)
 from app.schemas import (
     Comment,
     CommentCreate,
@@ -13,17 +17,33 @@ from app.schemas import (
     IssueCreate,
     IssueStatusUpdate,
     IssueUpdate,
+    Priority,
+    Status,
 )
 from app.services import issue_service
 
 # Межа INTEGER у SQLite, D-15.
 MAX_ISSUE_ID = 9223372036854775807
 
-# Фільтри status і priority з'являться в зрізі D; доти будь-який query-параметр → 422.
-router = APIRouter(dependencies=[Depends(no_query_params)])
+# Дозволені query-параметри GET /issues (D-13).
+ISSUE_FILTERS = frozenset({"status", "priority"})
+
+# Query-параметри приймає лише GET /issues (фільтри); решта маршрутів — без них,
+# тому no_query_params підключено до кожного з них окремо.
+router = APIRouter()
 
 
-@router.post("/issues", response_model=Issue, status_code=201)
+def issue_filter_params(request: Request) -> None:
+    """Невідомий або повторений параметр запиту → 422 (D-13)."""
+    validate_query_params(request, ISSUE_FILTERS)
+
+
+@router.post(
+    "/issues",
+    response_model=Issue,
+    status_code=201,
+    dependencies=[Depends(no_query_params)],
+)
 def create_issue(payload: IssueCreate, request: Request) -> dict:
     return issue_service.create_issue(
         request.app.state.db_path,
@@ -33,13 +53,26 @@ def create_issue(payload: IssueCreate, request: Request) -> dict:
     )
 
 
-@router.get("/issues", response_model=list[Issue])
-def list_issues(request: Request) -> list[dict]:
-    return issue_service.list_issues(request.app.state.db_path)
+@router.get(
+    "/issues",
+    response_model=list[Issue],
+    dependencies=[Depends(issue_filter_params)],
+)
+def list_issues(
+    request: Request,
+    status: Status | None = None,
+    priority: Priority | None = None,
+) -> list[dict]:
+    # Недопустиме або порожнє значення відсікає Literal → 422 (AC-02-05).
+    return issue_service.list_issues(
+        request.app.state.db_path, status=status, priority=priority
+    )
 
 
 @router.get(
-    "/issues/{id}", response_model=Issue, dependencies=[Depends(validate_path_id)]
+    "/issues/{id}",
+    response_model=Issue,
+    dependencies=[Depends(no_query_params), Depends(validate_path_id)],
 )
 def get_issue(
     request: Request,
@@ -52,7 +85,9 @@ def get_issue(
 
 
 @router.patch(
-    "/issues/{id}", response_model=Issue, dependencies=[Depends(validate_path_id)]
+    "/issues/{id}",
+    response_model=Issue,
+    dependencies=[Depends(no_query_params), Depends(validate_path_id)],
 )
 def update_issue(
     payload: IssueUpdate,
@@ -72,7 +107,7 @@ def update_issue(
 @router.patch(
     "/issues/{id}/status",
     response_model=Issue,
-    dependencies=[Depends(validate_path_id)],
+    dependencies=[Depends(no_query_params), Depends(validate_path_id)],
 )
 def change_status(
     payload: IssueStatusUpdate,
@@ -93,7 +128,7 @@ def change_status(
     "/issues/{id}/comments",
     response_model=Comment,
     status_code=201,
-    dependencies=[Depends(validate_path_id)],
+    dependencies=[Depends(no_query_params), Depends(validate_path_id)],
 )
 def add_comment(
     payload: CommentCreate,
@@ -114,7 +149,7 @@ def add_comment(
 @router.get(
     "/issues/{id}/comments",
     response_model=list[Comment],
-    dependencies=[Depends(validate_path_id)],
+    dependencies=[Depends(no_query_params), Depends(validate_path_id)],
 )
 def list_comments(
     request: Request,

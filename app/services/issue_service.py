@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from app import db, repository
+from app.filters import matches_priority, matches_status
 
 
 class NotFound(Exception):
@@ -51,9 +52,22 @@ def get_issue(db_path: db.DbPath, issue_id: int) -> dict:
     return issue
 
 
-def list_issues(db_path: db.DbPath) -> list[dict]:
+def list_issues(
+    db_path: db.DbPath,
+    status: str | None = None,
+    priority: str | None = None,
+) -> list[dict]:
+    """GET /issues: фільтри status і priority необов'язкові, разом діють як AND
+    (BR-04). Порядок за зростанням id задає репозиторій; фільтрація його не
+    змінює. Нічого не знайдено — порожній список. Значення фільтрів уже
+    перевірила схема (422)."""
     with db.connection(db_path) as conn:
-        return repository.list_issues(conn)
+        issues = repository.list_issues(conn)
+    return [
+        issue
+        for issue in issues
+        if matches_status(issue, status) and matches_priority(issue, priority)
+    ]
 
 
 def update_issue(db_path: db.DbPath, issue_id: int, fields: dict) -> dict:

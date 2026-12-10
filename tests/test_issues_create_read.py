@@ -105,10 +105,12 @@ def test_t03_id_boundaries(client: TestClient) -> None:
 
 
 def test_t03_unknown_query_param_still_422(client: TestClient) -> None:
-    response = client.get("/issues", params={"status": "OPEN"})
+    # Після зрізу D параметр status дозволений (фільтр), тому невідомість
+    # перевіряємо на foo (D-13, AC-02-07). Фільтри покриває test_issues_filters.py.
+    response = client.get("/issues", params={"foo": "1"})
 
     assert response.status_code == 422
-    assert _has_loc(response, ["query", "status"])
+    assert _has_loc(response, ["query", "foo"])
 
 
 @pytest.mark.parametrize("bad", ["1.0", "+1", "1_0", "%201", "01x", "1e0"])
