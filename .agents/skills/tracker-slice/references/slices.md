@@ -12,7 +12,7 @@
 ## A. Створення й читання
 
 - Код (app/): schemas.py, services/issue_service.py, api/, repository.py, db.py
-- Тести (tests/): conftest.py, test_issues.py
+- Тести (tests/): conftest.py, test_issues_create_read.py
 - Читати: docs/api-contract.md — POST /issues, GET /issues/{id}, GET /issues без фільтрів
 - Критерії: docs/requirements.md — US-01 (AC-01-01 – AC-01-06), US-02 (AC-02-01, AC-02-04, AC-02-08; з AC-02-07 лише `GET /issues/0`), US-07 (AC-07-01, AC-07-02)
 - Правила: розділ 6 (контракт даних), D-03, D-05 – D-07, D-11, D-14, D-15
@@ -21,7 +21,7 @@
 ## B. Зміни й стани
 
 - Код (app/): schemas.py, services/issue_service.py, api/, repository.py (лише запит оновлення)
-- Тести (tests/): test_issues.py
+- Тести (tests/): test_issues_update.py (новий файл; test_issues_create_read.py не змінювати)
 - Читати: docs/api-contract.md — PATCH /issues/{id}, PATCH /issues/{id}/status
 - Критерії: docs/requirements.md — US-03 (AC-03-01 – AC-03-06), US-04 (AC-04-01 – AC-04-06), US-05 (AC-05-02 – AC-05-04)
 - Правила: BR-01 (матриця переходів), BR-02, BR-03, D-01 – D-05, D-14
@@ -38,8 +38,8 @@
 
 ## D. Фільтри
 
-- Код (app/): schemas.py, services/issue_service.py, api/
-- Тести (tests/): test_issues.py
+- Код (app/): schemas.py, services/issue_service.py, api/, repository.py (лише запит списку); api/query_params.py для невідомих і повторених параметрів
+- Тести (tests/): test_issues_filters.py (новий файл); тест test_t03_unknown_query_param_still_422 у test_issues_create_read.py змінити під дозволені фільтри й пояснити чому
 - Читати: docs/api-contract.md — GET /issues, параметри status і priority
 - Критерії: docs/requirements.md — US-02 (AC-02-02, AC-02-03, AC-02-05, AC-02-06; з AC-02-07 невідомий і повторений параметр запиту)
 - Правила: BR-04, D-13
