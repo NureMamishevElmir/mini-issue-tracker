@@ -1,0 +1,40 @@
+"""Маршрути заявок: POST /issues, GET /issues, GET /issues/{id}."""
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Path, Request
+
+from app.api.query_params import no_query_params
+from app.schemas import Issue, IssueCreate
+from app.services import issue_service
+
+# Межа INTEGER у SQLite, D-15.
+MAX_ISSUE_ID = 9223372036854775807
+
+# Фільтри status і priority з'являться в зрізі D; доти будь-який query-параметр → 422.
+router = APIRouter(dependencies=[Depends(no_query_params)])
+
+
+@router.post("/issues", response_model=Issue, status_code=201)
+def create_issue(payload: IssueCreate, request: Request) -> dict:
+    return issue_service.create_issue(
+        request.app.state.db_path,
+        title=payload.title,
+        description=payload.description,
+        priority=payload.priority,
+    )
+
+
+@router.get("/issues", response_model=list[Issue])
+def list_issues(request: Request) -> list[dict]:
+    return issue_service.list_issues(request.app.state.db_path)
+
+
+@router.get("/issues/{id}", response_model=Issue)
+def get_issue(
+    request: Request,
+    id: Annotated[int, Path(gt=0, le=MAX_ISSUE_ID)],  # noqa: A002 — loc має бути ["path", "id"]
+) -> dict:
+    try:
+        return issue_service.get_issue(request.app.state.db_path, id)
+    except issue_service.NotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
