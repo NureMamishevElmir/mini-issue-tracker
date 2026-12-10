@@ -109,3 +109,13 @@ def test_t03_unknown_query_param_still_422(client: TestClient) -> None:
 
     assert response.status_code == 422
     assert _has_loc(response, ["query", "status"])
+
+
+@pytest.mark.parametrize("bad", ["1.0", "+1", "1_0", "%201", "01x", "1e0"])
+def test_t03_non_decimal_id_in_path_returns_422(client: TestClient, bad: str) -> None:
+    client.post("/issues", json={"title": "abc"})
+
+    response = client.get(f"/issues/{bad}")
+
+    assert response.status_code == 422, bad
+    assert _has_loc(response, ["path", "id"]), bad

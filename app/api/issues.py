@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Request
 
-from app.api.query_params import no_query_params
+from app.api.query_params import no_query_params, validate_path_id
 from app.schemas import Issue, IssueCreate
 from app.services import issue_service
 
@@ -29,7 +29,9 @@ def list_issues(request: Request) -> list[dict]:
     return issue_service.list_issues(request.app.state.db_path)
 
 
-@router.get("/issues/{id}", response_model=Issue)
+@router.get(
+    "/issues/{id}", response_model=Issue, dependencies=[Depends(validate_path_id)]
+)
 def get_issue(
     request: Request,
     id: Annotated[int, Path(gt=0, le=MAX_ISSUE_ID)],  # noqa: A002 — loc має бути ["path", "id"]

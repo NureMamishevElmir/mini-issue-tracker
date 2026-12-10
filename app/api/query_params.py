@@ -34,7 +34,7 @@ def validate_query_params(request: Request, allowed: Collection[str] = ()) -> No
         elif len(found) > 1:
             errors.append(
                 {
-                    "type": "duplicate_query_param",
+                    "type": "value_error",
                     "loc": loc,
                     "msg": "Query parameter must not be repeated",
                     "input": given,
@@ -47,3 +47,24 @@ def validate_query_params(request: Request, allowed: Collection[str] = ()) -> No
 def no_query_params(request: Request) -> None:
     """Залежність для маршрутів без query-параметрів."""
     validate_query_params(request)
+
+
+def validate_path_id(request: Request) -> None:
+    """`{id}` у шляху — лише десяткові цифри (D-15).
+
+    Pydantic у звичайному режимі приймає для int рядки "1.0", "+1", " 1" і
+    "1_0" (це 10), хоча контракт вимагає 422 для нечислового id. Межі
+    1..2^63−1 перевіряє Path(gt, le) у самому маршруті.
+    """
+    raw = request.path_params.get("id")
+    if raw is not None and not (raw.isascii() and raw.isdigit()):
+        raise RequestValidationError(
+            [
+                {
+                    "type": "int_parsing",
+                    "loc": ("path", "id"),
+                    "msg": "Input should be a valid integer, unable to parse string as an integer",
+                    "input": raw,
+                }
+            ]
+        )
