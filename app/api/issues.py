@@ -1,10 +1,11 @@
-"""Маршрути заявок: POST /issues, GET /issues, GET /issues/{id}."""
+"""Маршрути заявок: POST /issues, GET /issues, GET /issues/{id},
+PATCH /issues/{id}, PATCH /issues/{id}/status."""
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Request
 
 from app.api.query_params import no_query_params, validate_path_id
-from app.schemas import Issue, IssueCreate
+from app.schemas import Issue, IssueCreate, IssueStatusUpdate, IssueUpdate
 from app.services import issue_service
 
 # Межа INTEGER у SQLite, D-15.
@@ -40,3 +41,41 @@ def get_issue(
         return issue_service.get_issue(request.app.state.db_path, id)
     except issue_service.NotFound as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.patch(
+    "/issues/{id}", response_model=Issue, dependencies=[Depends(validate_path_id)]
+)
+def update_issue(
+    payload: IssueUpdate,
+    request: Request,
+    id: Annotated[int, Path(gt=0, le=MAX_ISSUE_ID)],  # noqa: A002 — loc має бути ["path", "id"]
+) -> dict:
+    # Лише передані поля (BR-03); null в assignee_id лишається у словнику.
+    fields = payload.model_dump(exclude_unset=True)
+    try:
+        return issue_service.update_issue(request.app.state.db_path, id, fields)
+    except issue_service.NotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except issue_service.Conflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.patch(
+    "/issues/{id}/status",
+    response_model=Issue,
+    dependencies=[Depends(validate_path_id)],
+)
+def change_status(
+    payload: IssueStatusUpdate,
+    request: Request,
+    id: Annotated[int, Path(gt=0, le=MAX_ISSUE_ID)],  # noqa: A002 — loc має бути ["path", "id"]
+) -> dict:
+    try:
+        return issue_service.change_status(
+            request.app.state.db_path, id, payload.status
+        )
+    except issue_service.NotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except issue_service.Conflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc

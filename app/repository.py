@@ -3,6 +3,10 @@ from __future__ import annotations
 
 import sqlite3
 
+# Колонки, які можна змінити через PATCH /issues/{id}. Назви колонок у SET
+# беруться лише з цього набору, значення завжди передаються параметрами `?`.
+UPDATABLE_COLUMNS = frozenset({"title", "description", "priority", "assignee_id"})
+
 
 def list_users(conn: sqlite3.Connection) -> list[dict]:
     rows = conn.execute("SELECT id, name FROM users ORDER BY id").fetchall()
@@ -59,3 +63,28 @@ def list_issues(conn: sqlite3.Connection) -> list[dict]:
         "FROM issues ORDER BY id"
     ).fetchall()
     return [_issue_from_row(row) for row in rows]
+
+
+def update_issue_fields(
+    conn: sqlite3.Connection, issue_id: int, fields: dict
+) -> dict | None:
+    """Оновлює лише передані поля (BR-03) і повертає заявку після оновлення.
+
+    Динамічний SET безпечний: імена колонок перевіряються за білим списком,
+    значення йдуть параметрами.
+    """
+    if not fields or not set(fields) <= UPDATABLE_COLUMNS:
+        raise ValueError(f"Unsupported fields for update: {sorted(fields)}")
+    assignments = ", ".join(f"{column} = ?" for column in fields)
+    conn.execute(
+        f"UPDATE issues SET {assignments} WHERE id = ?",
+        (*fields.values(), issue_id),
+    )
+    return get_issue(conn, issue_id)
+
+
+def update_status(
+    conn: sqlite3.Connection, issue_id: int, status: str
+) -> dict | None:
+    conn.execute("UPDATE issues SET status = ? WHERE id = ?", (status, issue_id))
+    return get_issue(conn, issue_id)
