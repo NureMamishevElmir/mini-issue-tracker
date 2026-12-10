@@ -6,7 +6,14 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Path, Request
 
 from app.api.query_params import no_query_params, validate_path_id
-from app.schemas import Comment, CommentCreate, Issue, IssueCreate, IssueStatusUpdate, IssueUpdate
+from app.schemas import (
+    Comment,
+    CommentCreate,
+    Issue,
+    IssueCreate,
+    IssueStatusUpdate,
+    IssueUpdate,
+)
 from app.services import issue_service
 
 # Межа INTEGER у SQLite, D-15.
