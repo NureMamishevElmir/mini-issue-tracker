@@ -25,6 +25,16 @@ def _issue_from_row(row: sqlite3.Row) -> dict:
     }
 
 
+def _comment_from_row(row: sqlite3.Row) -> dict:
+    return {
+        "id": row["id"],
+        "issue_id": row["issue_id"],
+        "author_id": row["author_id"],
+        "text": row["text"],
+        "created_at": row["created_at"],
+    }
+
+
 def create_issue(
     conn: sqlite3.Connection,
     *,
@@ -88,3 +98,32 @@ def update_status(
 ) -> dict | None:
     conn.execute("UPDATE issues SET status = ? WHERE id = ?", (status, issue_id))
     return get_issue(conn, issue_id)
+
+
+def create_comment(
+    conn: sqlite3.Connection,
+    *,
+    issue_id: int,
+    author_id: int,
+    text: str,
+    created_at: str,
+) -> dict:
+    cursor = conn.execute(
+        "INSERT INTO comments (issue_id, author_id, text, created_at) "
+        "VALUES (?, ?, ?, ?)",
+        (issue_id, author_id, text, created_at),
+    )
+    row = conn.execute(
+        "SELECT id, issue_id, author_id, text, created_at FROM comments WHERE id = ?",
+        (cursor.lastrowid,),
+    ).fetchone()
+    return _comment_from_row(row)
+
+
+def list_comments(conn: sqlite3.Connection, issue_id: int) -> list[dict]:
+    rows = conn.execute(
+        "SELECT id, issue_id, author_id, text, created_at FROM comments "
+        "WHERE issue_id = ? ORDER BY id",
+        (issue_id,),
+    ).fetchall()
+    return [_comment_from_row(row) for row in rows]

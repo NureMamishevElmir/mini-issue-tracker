@@ -87,3 +87,29 @@ def change_status(db_path: db.DbPath, issue_id: int, status: str) -> dict:
         updated = repository.update_status(conn, issue_id, status)
     assert updated is not None
     return updated
+
+
+def add_comment(
+    db_path: db.DbPath, issue_id: int, *, author_id: int, text: str
+) -> dict:
+    """POST /issues/{id}/comments. Перевірка існування заявки й запис — в одній
+    транзакції. Статус заявки не перевіряється: коментувати можна й CLOSED (BR-02).
+    Форму запиту (422) вже перевірила схема."""
+    with db.connection(db_path) as conn:
+        if repository.get_issue(conn, issue_id) is None:
+            raise NotFound(f"Issue {issue_id} not found")
+        return repository.create_comment(
+            conn,
+            issue_id=issue_id,
+            author_id=author_id,
+            text=text,
+            created_at=_now_utc(),
+        )
+
+
+def list_comments(db_path: db.DbPath, issue_id: int) -> list[dict]:
+    """GET /issues/{id}/comments: за зростанням id (BR-04); немає — []."""
+    with db.connection(db_path) as conn:
+        if repository.get_issue(conn, issue_id) is None:
+            raise NotFound(f"Issue {issue_id} not found")
+        return repository.list_comments(conn, issue_id)

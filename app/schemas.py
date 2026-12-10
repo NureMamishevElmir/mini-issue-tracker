@@ -83,6 +83,35 @@ class IssueStatusUpdate(BaseModel):
     status: Status
 
 
+class CommentCreate(BaseModel):
+    """Тіло POST /issues/{id}/comments (D-03, D-05, D-08, D-11, D-14).
+
+    Обидва поля обов'язкові й без None, тож відсутнє поле або null дають 422
+    (D-05). author_id — StrictInt без Optional, належність до довідника
+    перевіряє окремий валідатор.
+    """
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    author_id: StrictInt
+    text: str = Field(min_length=1, max_length=1000)
+
+    @field_validator("text", mode="before")
+    @classmethod
+    def strip_text(cls, value: Any) -> Any:
+        """Обрізання лише для рядків; інші типи йдуть далі на перевірку типу.
+        Режим before, щоб min_length рахувався вже після обрізання (D-08, D-11)."""
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("author_id")
+    @classmethod
+    def known_author(cls, value: int) -> int:
+        """Режим after: тип уже перевірено; лише 1 або 2 (D-14)."""
+        if value not in KNOWN_USER_IDS:
+            raise ValueError("unknown user")
+        return value
+
+
 class Issue(BaseModel):
     id: int
     title: str
@@ -90,4 +119,12 @@ class Issue(BaseModel):
     status: Status
     priority: Priority
     assignee_id: int | None
+    created_at: str
+
+
+class Comment(BaseModel):
+    id: int
+    issue_id: int
+    author_id: int
+    text: str
     created_at: str
