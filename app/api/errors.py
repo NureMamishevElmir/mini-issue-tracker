@@ -11,10 +11,15 @@ from fastapi.responses import JSONResponse
 
 
 def _json_safe(value: Any) -> Any:
-    """NaN і Infinity зі вхідного JSON не можна записати у відповідь:
-    стандартний обробник FastAPI повертає їх у полі input і падає з 500."""
+    """NaN, Infinity і непарні сурогати зі вхідного JSON не можна записати
+    у відповідь: стандартний обробник FastAPI повертає їх у полі input і падає з 500."""
     if isinstance(value, float) and not math.isfinite(value):
         return repr(value)
+    if isinstance(value, str):
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError:
+            return ascii(value)  # непарний сурогат не можна записати у відповідь
     if isinstance(value, dict):
         return {key: _json_safe(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):

@@ -19,7 +19,22 @@ class User(BaseModel):
     name: str
 
 
-class IssueCreate(BaseModel):
+class Utf8Body(BaseModel):
+    """Базовий клас тіл запитів: рядок із непарним сурогатом (JSON "\\ud800")
+    не кодується в UTF-8 і без перевірки дав би 500 під час запису в базу."""
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def utf8_only(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            try:
+                value.encode("utf-8")
+            except UnicodeEncodeError:
+                raise ValueError("String must be valid UTF-8") from None
+        return value
+
+
+class IssueCreate(Utf8Body):
     """Тіло POST /issues (D-03, D-05–D-07, D-11, D-14)."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -36,7 +51,7 @@ class IssueCreate(BaseModel):
         return value.strip() if isinstance(value, str) else value
 
 
-class IssueUpdate(BaseModel):
+class IssueUpdate(Utf8Body):
     """Тіло PATCH /issues/{id} (BR-03, D-02, D-03, D-05, D-11, D-14).
 
     Поля title, description і priority мають типи без None, тож явний null
@@ -83,7 +98,7 @@ class IssueStatusUpdate(BaseModel):
     status: Status
 
 
-class CommentCreate(BaseModel):
+class CommentCreate(Utf8Body):
     """Тіло POST /issues/{id}/comments (D-03, D-05, D-08, D-11, D-14).
 
     Обидва поля обов'язкові й без None, тож відсутнє поле або null дають 422
