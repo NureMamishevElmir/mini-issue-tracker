@@ -127,7 +127,9 @@ AI-витрати: 1 звернення до чату в AI-гілці; пока
 Репозиторій: https://github.com/NureMamishevElmir/mini-issue-tracker
 Теги: `lab01-spec`, `lab02-skill-v0`, `lab02-ai-draft`, `lab02-implemented`. Хеші комітів: `git log --format="%h %an %s"`.
 
-## Відповідність сценаріїв тестам
+## Сценарії
+
+Сценарії T01–T14 і тести, які їх перевіряють.
 
 | ID | Перевірка | Тести (`tests/`) |
 |----|-----------|------------------|
