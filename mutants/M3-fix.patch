@@ -1,0 +1,13 @@
+--- a/app/repository.py
++++ b/app/repository.py
+@@ -47,8 +47,8 @@
+ ) -> dict:
+     cursor = conn.execute(
+         "INSERT INTO issues (title, description, status, priority, assignee_id, created_at) "
+-        f"VALUES ('{title}', ?, ?, ?, ?, ?)",
+-        (description, status, priority, assignee_id, created_at),
++        "VALUES (?, ?, ?, ?, ?, ?)",
++        (title, description, status, priority, assignee_id, created_at),
+     )
+     row = conn.execute(
+         "SELECT id, title, description, status, priority, assignee_id, created_at "

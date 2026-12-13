@@ -1,0 +1,11 @@
+--- a/app/services/issue_service.py
++++ b/app/services/issue_service.py
+@@ -19,7 +19,7 @@
+ ALLOWED_STATUSES: dict[str, frozenset[str]] = {
+     "OPEN": frozenset({"OPEN", "IN_PROGRESS", "CLOSED"}),
+     "IN_PROGRESS": frozenset({"IN_PROGRESS", "CLOSED"}),
+-    "CLOSED": frozenset({"CLOSED", "OPEN"}),
++    "CLOSED": frozenset({"CLOSED"}),
+ }
+ 
+ 
