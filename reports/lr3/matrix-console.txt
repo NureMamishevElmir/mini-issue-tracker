@@ -1,0 +1,39 @@
+Код R0 (lab02-implemented): b46e96e3278f85beedf71cfcd026b994147bdb98
+T1 (HEAD цього репозиторію): a409b40dd906588345f718b35e9f2a1a18c9d725
+M1: патч з origin/exp/lr3-mutants, sha256 = 87327aae40f4bf27320c9d6e78eaca2198f8ce6d62c83e27cda65de08c17baae
+M2: патч з origin/exp/lr3-mutants, sha256 = 84f95244567a8c3be4ab4eeeaceba9970b7dc2b3b09163bce4638de519861076
+M3: патч з origin/exp/lr3-mutants, sha256 = 1e83800feb383e4ac2183de4f300c6d7f6e0f054a70bc5c53576c63e4fe69270
+Коміт гілки з патчами: 30ebb521f2aa6ade3946561d9f006aa2d8cf44e9
+
+== R0 ==
+T0: 190 passed, 1 warning in 11.22s
+T1: 204 passed, 1 warning in 15.87s
+
+== M1 ==
+T0: 2 failed, 188 passed, 1 warning in 24.28s
+    FAILED tests/test_issues_update.py::test_t09_t10_transition_matrix[CLOSED-OPEN]
+    FAILED tests/test_issues_update.py::test_t10_closed_to_open_is_409_and_status_unchanged
+T1: 2 failed, 202 passed, 1 warning in 20.25s
+    FAILED tests/test_issues_update.py::test_t09_t10_transition_matrix[CLOSED-OPEN]
+    FAILED tests/test_issues_update.py::test_t10_closed_to_open_is_409_and_status_unchanged
+
+== M2 ==
+T0: 190 passed, 1 warning in 21.13s
+T1: 2 failed, 202 passed, 1 warning in 25.71s
+    FAILED tests/test_ai_lr3.py::test_patch_with_unknown_assignee_is_atomic[valid_priority_plus_unknown_assignee]
+    FAILED tests/test_ai_lr3.py::test_patch_with_unknown_assignee_is_atomic[valid_title_plus_unknown_assignee]
+
+== M3 ==
+T0: 190 passed, 1 warning in 20.22s
+T1: 2 failed, 202 passed, 1 warning in 23.95s
+    FAILED tests/test_ai_lr3.py::test_create_preserves_valid_title_exactly[apostrophe]
+    FAILED tests/test_lr3_list_apostrophe.py::test_list_returns_titles_with_apostrophe_exactly
+
+Підсумок (кількість тестів, що впали):
+R0: T0 впало 0 (15.1 с), T1 впало 0 (18.5 с)
+M1: T0 впало 2 (29.0 с), T1 впало 2 (27.9 с)
+M2: T0 впало 0 (25.5 с), T1 впало 2 (29.8 с)
+M3: T0 впало 0 (24.9 с), T1 впало 2 (27.9 с)
+
+Журнали: C:\Users\home\Documents\lr3-runs\logs
+Репозиторій не змінено, нічого не закомічено.
