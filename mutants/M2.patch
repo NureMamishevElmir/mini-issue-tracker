@@ -1,0 +1,73 @@
+--- a/app/api/issues.py
++++ b/app/api/issues.py
+@@ -4,6 +4,7 @@
+ from typing import Annotated
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Path, Request
++from fastapi.exceptions import RequestValidationError
+ 
+ from app.api.query_params import (
+     no_query_params,
+@@ -102,6 +103,17 @@
+         raise HTTPException(status_code=404, detail=str(exc)) from exc
+     except issue_service.Conflict as exc:
+         raise HTTPException(status_code=409, detail=str(exc)) from exc
++    except issue_service.UnknownAssignee as exc:
++        raise RequestValidationError(
++            [
++                {
++                    "type": "value_error",
++                    "loc": ("body", "assignee_id"),
++                    "msg": "Value error, Unknown user id",
++                    "input": exc.args[0],
++                }
++            ]
++        ) from exc
+ 
+ 
+ @router.patch(
+--- a/app/schemas.py
++++ b/app/schemas.py
+@@ -77,8 +77,6 @@
+     @classmethod
+     def known_assignee(cls, value: int | None) -> int | None:
+         """Режим after: тип уже перевірено. None пропускаємо (зняти виконавця)."""
+-        if value is not None and value not in KNOWN_USER_IDS:
+-            raise ValueError("Unknown user id")
+         return value
+ 
+     @model_validator(mode="after")
+--- a/app/services/issue_service.py
++++ b/app/services/issue_service.py
+@@ -9,6 +9,10 @@
+ 
+ class NotFound(Exception):
+     """Заявки не існує. API перетворює на 404."""
++
++
++class UnknownAssignee(Exception):
++    """M2: невідомий виконавець, виявлений уже після запису."""
+ 
+ 
+ class Conflict(Exception):
+@@ -82,7 +86,19 @@
+             raise NotFound(f"Issue {issue_id} not found")
+         if issue["status"] == "CLOSED":
+             raise Conflict(f"Issue {issue_id} is CLOSED and cannot be edited")
+-        updated = repository.update_issue_fields(conn, issue_id, fields)
++        rest = {k: v for k, v in fields.items() if k != "assignee_id"}
++        if rest:
++            repository.update_issue_fields(conn, issue_id, rest)
++            conn.execute("COMMIT")
++            conn.execute("BEGIN IMMEDIATE")
++        if "assignee_id" in fields:
++            if fields["assignee_id"] not in (None, 1, 2):
++                raise UnknownAssignee(fields["assignee_id"])
++            updated = repository.update_issue_fields(
++                conn, issue_id, {"assignee_id": fields["assignee_id"]}
++            )
++        else:
++            updated = repository.get_issue(conn, issue_id)
+     assert updated is not None  # рядок щойно прочитано в тій самій транзакції
+     return updated
+ 
