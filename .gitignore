@@ -12,7 +12,6 @@ htmlcov/
 # Локальні дані та секрети
 *.db
 *.sqlite3
-data/
 .env
 
 # IDE

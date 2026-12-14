@@ -30,6 +30,7 @@
 | 7 | `PATCH /issues/{id}/status` | Зміна статусу | `200` | `404`, `409`, `422` | FR-04 |
 | 8 | `POST /issues/{id}/comments` | Додати коментар | `201` | `404`, `422` | FR-06 |
 | 9 | `GET /issues/{id}/comments` | Коментарі заявки | `200` | `404`, `422` | FR-06 |
+| 10 | `POST /issues/{id}/triage` | Рекомендація категорії, пріоритету й підсумку (не змінює заявку) | `200` | `404`, `422` | FR-08 |
 
 ---
 
@@ -205,6 +206,40 @@ GET /issues/1/comments
 ```
 ```http
 GET /issues/999/comments
+404 Not Found
+{"detail": "Issue 999 not found"}
+```
+
+### 10. `POST /issues/{id}/triage`
+
+- **Path:** `id` заявки. **Тіло:** не потрібне (назву й опис беруть із заявки).
+- **Порядок:** `422` (некоректний `id`) → `404` (заявки немає, провайдера не викликано) → обробка. Для наявної заявки завжди `200`.
+- **Налаштування:** `TRIAGE_PROVIDER` = `disabled` (типово), `mock` або `llm`; `TRIAGE_ALGORITHM` = `base` (типово) або `agent`.
+- **Успіх `200`:**
+
+| Поле | Значення |
+|---|---|
+| `issue_id` | id заявки |
+| `suggestion` | `{"category": "frontend" \| "backend" \| "account" \| "other", "priority": "low" \| "medium" \| "high", "summary": рядок 1–160 символів після обрізання пробілів}`, рівно три поля |
+| `source` | `llm`, `mock` або `rule_based` (визначає застосунок) |
+| `fallback_used`, `error_code` | `false` і `null` за успіху; `true` і одне з `timeout`, `invalid_output`, `unavailable`, `disabled` для резервної поради |
+| `needs_review` | завжди `true` |
+| `retrieved_card_ids` | id карток, тексти яких передано провайдеру; порожній список, якщо нічого не передано |
+| `latency_ms` | ціле число від 0, час обробки запиту |
+
+- **Збої провайдера:** відповідь понад 4096 байтів UTF-8, не JSON, зайве поле чи порушення схеми → `invalid_output`; перевищення 8 с → `timeout`; сервіс недоступний → `unavailable`. У кожному випадку `200`, порада за правилами, `source = rule_based`, `fallback_used = true`, заявка й коментарі не змінюються.
+- **Критерії:** AC-08-01–AC-08-09 (розділ 8 у requirements.md).
+
+```http
+POST /issues/1/triage
+200 OK
+{"issue_id": 1,
+ "suggestion": {"category": "frontend", "priority": "low", "summary": "Іконка зміщується на піксель, усі дії працюють."},
+ "source": "rule_based", "fallback_used": true, "error_code": "disabled",
+ "needs_review": true, "retrieved_card_ids": [], "latency_ms": 3}
+```
+```http
+POST /issues/999/triage
 404 Not Found
 {"detail": "Issue 999 not found"}
 ```
