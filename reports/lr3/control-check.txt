@@ -1,0 +1,44 @@
+Контрольна перевірка підготовки мутантів (ЛР3, крок 4)
+Дата запуску: 14.12.2026. Запуск: Ус В., скрипт lr3_mutants.py (поза репозиторієм), Python 3.14.3.
+Базовий код R0: lab02-implemented = b46e96e3278f85beedf71cfcd026b994147bdb98.
+Копії зібрано з git archive тегу у теках поза репозиторієм; репозиторій не змінювався.
+Примітка до хешів: sha256 нижче обчислено для патчів, щойно створених скриптом (кінці рядків CRLF). У звітах (docs/lab-03.md, matrix-t0-t1.md) наведено sha256 тих самих патчів, прочитаних з гілки exp/lr3-mutants після git (кінці рядків LF); зміст патчів однаковий.
+
+Вивід скрипта:
+
+M1: патч M1.patch, sha256 = 784a6a8dae85ff9256fc5d214e6659246d95bcbf5ef25728ff3aa1fb74c1a91e
+M2: патч M2.patch, sha256 = d6bf4cf153b1f297014cc3d0b807529b60aa53305546440201af2124dffc52d5
+M3: патч M3.patch, sha256 = 91ffea32cf689bfab1cd79cb92837d26a4e2018b3c2284106a70f0f3da09b6fc
+
+===== M1: R0 (еталон) =====
+PATCH status CLOSED: 200
+PATCH status OPEN  : 409 {'detail': 'Transition CLOSED -> OPEN is not allowed'}
+GET статус         : CLOSED
+R0: 409 і CLOSED;  M1: 200 і OPEN
+===== M1: копія M1 =====
+PATCH status CLOSED: 200
+PATCH status OPEN  : 200 {'id': 1, 'title': 'Control issue', 'description': '', 'status': 'OPEN', 'priority': 'medium', 'assignee_id': None, 'created_at': '2026-12-14T08:01:39Z'}
+GET статус         : OPEN
+R0: 409 і CLOSED;  M1: 200 і OPEN
+
+===== M2: R0 (еталон) =====
+До PATCH           : priority = medium , assignee_id = 1
+PATCH priority=high + assignee_id=999: 422
+Після GET          : priority = medium , assignee_id = 1
+R0: 422, medium і 1;  M2: 422, high і 1
+===== M2: копія M2 =====
+До PATCH           : priority = medium , assignee_id = 1
+PATCH priority=high + assignee_id=999: 422
+Після GET          : priority = high , assignee_id = 1
+R0: 422, medium і 1;  M2: 422, high і 1
+
+===== M3: R0 (еталон) =====
+POST 'Save button': 201 -> GET title = 'Save button' (збіг)
+POST "O'Brien": 201 -> GET title = "O'Brien" (збіг)
+R0: обидва 201 і точні назви;  M3: перша 201, друга помилка запису
+===== M3: копія M3 =====
+POST 'Save button': 201 -> GET title = 'Save button' (збіг)
+POST "O'Brien": 500 
+R0: обидва 201 і точні назви;  M3: перша 201, друга помилка запису
+
+Готово. Репозиторій не змінено, нічого не закомічено.
