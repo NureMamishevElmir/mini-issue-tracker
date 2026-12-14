@@ -1,0 +1,9 @@
+{
+  "run_id": "dev",
+  "file": "data\\triage-dev.jsonl",
+  "total": 4,
+  "category_correct": 4,
+  "priority_correct": 4,
+  "both_correct": 4,
+  "hit_at_2": 4
+}
