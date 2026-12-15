@@ -44,3 +44,12 @@
 - Критерії: docs/requirements.md — US-02 (AC-02-02, AC-02-03, AC-02-05, AC-02-06; з AC-02-07 невідомий і повторений параметр запиту)
 - Правила: BR-04, D-13
 - Сценарії: T04, T05, T06
+
+## E. Рекомендація FR-08
+
+- Код (app/): triage/ (models.py, service.py, prompt.py, providers.py, cards.py, classifier.py, config.py, agent.py), api/triage.py, підключення в main.py; картки в data/category_cards.json
+- Тести (tests/): triage_support.py (спільні функції), test_triage_base.py, test_triage_injection.py, test_triage_agent.py
+- Читати: docs/api-contract.md — маршрут 10 (POST /issues/{id}/triage)
+- Критерії: docs/requirements.md — US-08 (AC-08-01 – AC-08-09); розділ 8 (NFR-05 і NFR-06 для FR-08)
+- Правила: провайдер бачить лише текст запиту (TextProvider.generate), без файлів, SQL і змін заявки; відповідь понад 4096 байтів UTF-8 відхиляється до розбору JSON; без автоматичних повторів; будь-який збій або непридатна відповідь дають 200 і пораду за правилами; заявка й коментарі не змінюються; D-15 для id у шляху
+- Сценарії: ЛР4, розділ 5 (відповіді провайдера, збої, 404, пошук карток) і варіанти A1–A4
