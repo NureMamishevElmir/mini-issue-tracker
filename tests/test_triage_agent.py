@@ -202,3 +202,30 @@ def test_algorithm_switch_from_environment():
     assert build_service_from_env({}).algorithm == "base"
     with pytest.raises(ValueError):
         build_service_from_env({"TRIAGE_ALGORITHM": "unknown"})
+
+
+def padded(text: str, size: int) -> str:
+    """Коректний JSON, доповнений пробілами в кінці до точного розміру в байтах."""
+    return text + " " * (size - len(text.encode("utf-8")))
+
+
+def test_first_response_size_boundary(db_path):
+    """Коректна дія на 4096 байтах приймається, на 4097 відхиляється до розбору JSON."""
+    response, service = run(db_path, MockLLM(padded(FINISH_FRONTEND, 4096)), TRI03)
+    assert response.json()["fallback_used"] is False
+    assert service.provider_calls == 1
+
+    response, service = run(db_path.with_name("big.db"), MockLLM(padded(FINISH_FRONTEND, 4097)), TRI03)
+    assert_rules_fallback(response, service, "invalid_output", 1, [])
+
+
+def test_second_response_size_boundary(db_path):
+    response, service = run(db_path, MockLLM(LOOKUP_ACCOUNT, padded(FINISH_ACCOUNT, 4096)), TRI13)
+    assert response.json()["fallback_used"] is False
+    assert response.json()["retrieved_card_ids"] == ["C-ACCOUNT"]
+    assert service.provider_calls == 2
+
+    response, service = run(
+        db_path.with_name("big.db"), MockLLM(LOOKUP_ACCOUNT, padded(FINISH_ACCOUNT, 4097)), TRI13
+    )
+    assert_rules_fallback(response, service, "invalid_output", 2, ["C-ACCOUNT"])
