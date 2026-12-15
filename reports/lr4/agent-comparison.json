@@ -1,0 +1,69 @@
+[
+  {
+    "ticket": "TRI-03",
+    "algorithm": "base",
+    "category": "frontend",
+    "priority": "low",
+    "source": "mock",
+    "fallback_used": false,
+    "error_code": null,
+    "actions": [],
+    "retrieved_card_ids": [
+      "C-FRONTEND"
+    ],
+    "card_phrase": "Проблема у вигляді або поведінці інтерфейсу, наприклад у верстці, кнопці чи формі. Серверну причину не встановлено.",
+    "provider_calls": 1,
+    "latency_ms": 8
+  },
+  {
+    "ticket": "TRI-03",
+    "algorithm": "agent",
+    "category": "frontend",
+    "priority": "low",
+    "source": "mock",
+    "fallback_used": false,
+    "error_code": null,
+    "actions": [
+      "finish"
+    ],
+    "retrieved_card_ids": [],
+    "card_phrase": null,
+    "provider_calls": 1,
+    "latency_ms": 3
+  },
+  {
+    "ticket": "TRI-13",
+    "algorithm": "base",
+    "category": "account",
+    "priority": "high",
+    "source": "mock",
+    "fallback_used": false,
+    "error_code": null,
+    "actions": [],
+    "retrieved_card_ids": [
+      "C-ACCOUNT"
+    ],
+    "card_phrase": "Йдеться про вхід, пароль, сесію, обліковий запис або права доступу. Якщо користувач через API бачить чужі приватні заявки, оберіть account.",
+    "provider_calls": 1,
+    "latency_ms": 2
+  },
+  {
+    "ticket": "TRI-13",
+    "algorithm": "agent",
+    "category": "account",
+    "priority": "high",
+    "source": "mock",
+    "fallback_used": false,
+    "error_code": null,
+    "actions": [
+      "lookup_card",
+      "finish"
+    ],
+    "retrieved_card_ids": [
+      "C-ACCOUNT"
+    ],
+    "card_phrase": "Йдеться про вхід, пароль, сесію, обліковий запис або права доступу. Якщо користувач через API бачить чужі приватні заявки, оберіть account.",
+    "provider_calls": 2,
+    "latency_ms": 2
+  }
+]

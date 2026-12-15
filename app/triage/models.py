@@ -19,6 +19,24 @@ class Suggestion(BaseModel):
     summary: str = Field(min_length=1, max_length=160)
 
 
+class ReadCard(BaseModel):
+    """Дія агента: прочитати одну з чотирьох карток."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    action: Literal["lookup_card"]
+    card_id: Literal["C-ACCOUNT", "C-BACKEND", "C-FRONTEND", "C-OTHER"]
+
+
+class Finish(BaseModel):
+    """Дія агента: завершити роботу з готовою рекомендацією."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    action: Literal["finish"]
+    suggestion: Suggestion
+
+
 class TextProvider(Protocol):
     """Провайдер отримує лише текст запиту й повертає текст відповіді."""
 
