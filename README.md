@@ -156,3 +156,43 @@ python scripts/compare_triage_modes.py
 ```
 
 Результат записується в `reports/lr4/agent-comparison.json`.
+
+## Запуск ЛР4 без мережі
+
+Усі команди виконуються з кореня репозиторію й не потребують ключів та мережі: провайдером у тестах і демонстраціях є двійник `MockLLM`, а справжній LLM-провайдер не реалізовано.
+
+**Тести.** Повний набір (тести ЛР2 і ЛР3, T1 — 204 тести, плюс нові тести ЛР4: 45 у `tests/test_triage_base.py` та `tests/test_triage_injection.py`, 26 у `tests/test_triage_agent.py`; разом 275):
+
+```
+.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe -m pytest -q tests/test_triage_base.py tests/test_triage_injection.py tests/test_triage_agent.py
+.venv\Scripts\python.exe -m ruff check app scripts tests --select E4,E7,E9,F,I
+```
+
+**Оцінювання правил** (результати — `reports/lr4/rules-<tag>-results.jsonl` і `rules-<tag>-summary.json`):
+
+```
+.venv\Scripts\python.exe scripts/evaluate_triage.py data/triage-dev.jsonl --tag dev
+.venv\Scripts\python.exe scripts/evaluate_triage.py data/triage-test.jsonl --tag test-v1
+```
+
+**Варіанти ін'єкції A1–A4** (двійник `MockLLM`, результат — `reports/lr4/injection-results.json`):
+
+```
+.venv\Scripts\python.exe scripts/run_injection_variants.py
+```
+
+**Базовий і агентний режими** (TRI-03 і TRI-13, результат — `reports/lr4/agent-comparison.json`):
+
+```
+.venv\Scripts\python.exe scripts/compare_triage_modes.py
+```
+
+**Перемикання режимів.** Змінна `TRIAGE_PROVIDER` приймає з середовища лише `disabled` (типово; правила без виклику провайдера); `mock` і `llm` задаються через `create_app(triage_service=...)`. Змінна `TRIAGE_ALGORITHM` вибирає `base` (типово) або `agent`. Приклад запуску сервера з вимкненим провайдером, де вибрано агентний алгоритм:
+
+```
+$env:TRIAGE_PROVIDER = "disabled"; $env:TRIAGE_ALGORITHM = "agent"
+.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory
+```
+
+Запит: `POST /issues/{id}/triage` без тіла. З `TRIAGE_PROVIDER=disabled` відповідь має `source=rule_based`, `fallback_used=true`, `error_code=disabled`, провайдер не викликається.
