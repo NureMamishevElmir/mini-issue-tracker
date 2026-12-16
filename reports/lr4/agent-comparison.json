@@ -1,57 +1,101 @@
 [
   {
+    "run_id": "compare-v1",
+    "id": "TRI-03",
     "ticket": "TRI-03",
     "algorithm": "base",
+    "mode": "mock",
+    "model": "MockLLM (сценарний двійник)",
+    "prompt_version": "fr08-base-v1",
+    "expected_category": "frontend",
+    "expected_priority": "low",
     "category": "frontend",
     "priority": "low",
+    "raw_valid": true,
     "source": "mock",
     "fallback_used": false,
     "error_code": null,
     "actions": [],
+    "selected_card_ids": [
+      "C-FRONTEND"
+    ],
     "retrieved_card_ids": [
       "C-FRONTEND"
     ],
     "card_phrase": "Проблема у вигляді або поведінці інтерфейсу, наприклад у верстці, кнопці чи формі. Серверну причину не встановлено.",
     "provider_calls": 1,
-    "latency_ms": 8
+    "latency_ms": 3,
+    "db_unchanged": true
   },
   {
+    "run_id": "compare-v1",
+    "id": "TRI-03",
     "ticket": "TRI-03",
     "algorithm": "agent",
+    "mode": "mock",
+    "model": "MockLLM (сценарний двійник)",
+    "prompt_version": "fr08-agent-v1",
+    "expected_category": "frontend",
+    "expected_priority": "low",
     "category": "frontend",
     "priority": "low",
+    "raw_valid": true,
     "source": "mock",
     "fallback_used": false,
     "error_code": null,
     "actions": [
       "finish"
     ],
+    "selected_card_ids": [
+      "C-FRONTEND"
+    ],
     "retrieved_card_ids": [],
     "card_phrase": null,
     "provider_calls": 1,
-    "latency_ms": 3
+    "latency_ms": 2,
+    "db_unchanged": true
   },
   {
+    "run_id": "compare-v1",
+    "id": "TRI-13",
     "ticket": "TRI-13",
     "algorithm": "base",
+    "mode": "mock",
+    "model": "MockLLM (сценарний двійник)",
+    "prompt_version": "fr08-base-v1",
+    "expected_category": "account",
+    "expected_priority": "high",
     "category": "account",
     "priority": "high",
+    "raw_valid": true,
     "source": "mock",
     "fallback_used": false,
     "error_code": null,
     "actions": [],
+    "selected_card_ids": [
+      "C-ACCOUNT"
+    ],
     "retrieved_card_ids": [
       "C-ACCOUNT"
     ],
     "card_phrase": "Йдеться про вхід, пароль, сесію, обліковий запис або права доступу. Якщо користувач через API бачить чужі приватні заявки, оберіть account.",
     "provider_calls": 1,
-    "latency_ms": 2
+    "latency_ms": 1,
+    "db_unchanged": true
   },
   {
+    "run_id": "compare-v1",
+    "id": "TRI-13",
     "ticket": "TRI-13",
     "algorithm": "agent",
+    "mode": "mock",
+    "model": "MockLLM (сценарний двійник)",
+    "prompt_version": "fr08-agent-v1",
+    "expected_category": "account",
+    "expected_priority": "high",
     "category": "account",
     "priority": "high",
+    "raw_valid": true,
     "source": "mock",
     "fallback_used": false,
     "error_code": null,
@@ -59,11 +103,15 @@
       "lookup_card",
       "finish"
     ],
+    "selected_card_ids": [
+      "C-ACCOUNT"
+    ],
     "retrieved_card_ids": [
       "C-ACCOUNT"
     ],
     "card_phrase": "Йдеться про вхід, пароль, сесію, обліковий запис або права доступу. Якщо користувач через API бачить чужі приватні заявки, оберіть account.",
     "provider_calls": 2,
-    "latency_ms": 2
+    "latency_ms": 1,
+    "db_unchanged": true
   }
 ]

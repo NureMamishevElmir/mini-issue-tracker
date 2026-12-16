@@ -19,6 +19,8 @@ from app.triage.service import (
     TriageService,
 )
 
+# Версія шаблонів запитів агента; записується в результати прогонів (ЛР4, розділ 7).
+AGENT_PROMPT_VERSION = "fr08-agent-v1"
 FIRST_ACTION = TypeAdapter(Annotated[ReadCard | Finish, Field(discriminator="action")])
 
 FORMS = (
