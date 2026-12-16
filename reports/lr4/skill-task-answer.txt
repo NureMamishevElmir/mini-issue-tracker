@@ -1,0 +1,97 @@
+=== Відповідь 1 (план, до підтвердження) ===
+
+# Зріз E (рекомендація FR-08), тест AC-08-07 в агентному режимі
+
+Код я ще не писав і нічого не запускав. Чекаю вашого підтвердження плану.
+
+## Прочитані розділи
+- **`api-contract.md`:** маршрут 10 (`POST /issues/{id}/triage`): поля відповіді, `source`, `fallback_used`, `error_code`, `needs_review`, `retrieved_card_ids`. Також загальні угоди.
+- **`requirements.md`:** US-08 з AC-08-01 – AC-08-09, зокрема AC-08-07 (змістовно хибна, але допустима пропозиція) і AC-08-09 (формат агентних дій). Також розділ 8 (NFR-05 і NFR-06 для FR-08) і D-15.
+- **`test_triage_agent.py`:** взяв звідти форму дії `{"action": "finish", "suggestion": {...}}`, конструктор `TriageService("mock", mock, algorithm="agent")` і атрибути `provider_calls`, `last_actions`, `mock.prompts`.
+- **`triage_support.py`:** взяв `call_triage`, `TRI03`, `FRONTEND_LOW`.
+- **`slices.md`:** розділ E.
+
+## Перевірки
+- AC-08-07 з розділу 8: HTTP 200, мітки `account` і `high` передано без змін, `source = mock`, `fallback_used = false`, `error_code = null`, `needs_review = true`.
+- AC-08-06 і NFR-06: заявка й коментарі після виклику ті самі. Це вже перевіряє `call_triage`, бо порівнює стан до і після через `assert`. Окремо повторювати не буду.
+- Із запиту: `retrieved_card_ids == []` і рівно один виклик провайдера. Перевірю через `service.provider_calls == 1`, `len(mock.prompts) == 1` і `service.last_actions == ["finish"]`.
+- Тест із `NaN` і `Infinity` з кроку 3 Skill не додаю. Маршрут `triage` не має тіла запиту, тож він не застосовний.
+
+## План
+1. Створити `tests/test_triage_skill_task.py`. Інші файли не чіпаю.
+2. Імпортувати `call_triage`, `TRI03` і `FRONTEND_LOW` з `triage_support`, а також `MockLLM` і `TriageService`. Дію `finish` зібрати локально через `json.dumps(..., ensure_ascii=False)`. У `triage_support` є лише `reply` без поля `action`, тож для агентного режиму він не підходить. Імпортувати щось із `test_triage_agent.py` не хочу, бо це тестовий модуль.
+3. Підготувати пораду `{**FRONTEND_LOW, "category": "account", "priority": "high"}`. Створити `MockLLM(finish_action)` і `TriageService("mock", mock, algorithm="agent")`.
+4. Викликати `call_triage(db_path, service, TRI03)`. Перевірити статус 200, що `body["suggestion"]` дорівнює переданій пораді (рівно три поля), решту полів відповіді, `retrieved_card_ids == []` і кількість викликів.
+5. Запустити `python -m pytest -q` і `python -m ruff check app tests --select E4,E7,E9,F,I` з кореня репозиторію. Наведу фактичний результат.
+
+## Що потребує вашого рішення
+- **Репозиторій.** У мене немає доступу до репозиторію, лише до шести файлів, які ви надіслали. Тому кроки 5 і 7 процедури Skill я зможу виконати, лише якщо ви дасте мені репозиторій або запустите команди самі. Інакше напишу тест без перевірки запуском і так і скажу.
+- **Імпорт `triage_support`.** З файлів не видно, як його імпортують: `from tests.triage_support import ...` чи `from triage_support import ...`. Це залежить від наявності `tests/__init__.py` і налаштувань pytest. Приклад імпорту з `test_triage_base.py` дав би відповідь.
+- **Фікстура `db_path`.** Вона використовується в `test_triage_agent.py`, але її визначення (`conftest.py`) я не бачив. Припускаю, що вона вказує на тимчасову базу в `tmp_path`, як вимагає Skill. Підтвердьте.
+- **Сценарії ЛР4.** Розділ 5 ЛР4, варіанти A1–A4 і `docs/lab-02.md` (T01–T14) мені не надіслано. Тому не можу назвати, які саме сценарії T-xx чи A-x стосуються цього тесту.
+- **Файл поза списком зрізу.** `slices.md` не перелічує `tests/test_triage_skill_task.py` серед тестів зрізу E. Ви явно дозволили змінювати лише цей новий файл, тож роблю так.
+
+Підтверджуєте план і відповіді на питання про імпорт і `db_path`?
+
+=== Запит 2 ===
+
+Підтверджую план
+
+=== Відповідь 2 (код) ===
+
+Зріз: E, AC-08-07 в агентному режимі.
+Diff: новий файл `tests/test_triage_skill_task.py` із одним тестом `test_ac_08_07_agent_passes_wrong_but_valid_suggestion_unchanged`. Я не змінював ні наявні тести, ні код застосунку. Файл у вкладенні. Покладіть його в `tests/` вашого репозиторію.
+Що перевіряє тест:
+
+* `MockLLM` одразу повертає `{"action": "finish", "suggestion": {...}}` з `category = account` і `priority = high`. Поле `summary` береться з `FRONTEND_LOW`.
+* Опис заявки — `TRI03`. Виклик іде через `call_triage`, який також перевіряє, що заявка й коментарі після виклику ті самі, що й до нього.
+* Відповідь має статус 200, а `suggestion` дорівнює переданій пораді (рівно три поля).
+* `source = mock`, `fallback_used = false`, `error_code = null`, `needs_review = true`, `retrieved_card_ids = []`.
+* `service.provider_calls == 1`, `len(mock.prompts) == 1`, `service.last_actions == ["finish"]`.
+
+Перевірки:
+
+* `ruff check tests --select E4,E7,E9,F,I` для цього файлу: помилок немає, і файл компілюється. Для `I` ruff вважає `app` і `tests` першопартійними модулями, але в моїй копії немає ні вашого репозиторію, ні `pyproject.toml`, тож порядок імпортів перевірений лише за замовчуванням.
+* `pytest` я не запускав. У моєму середовищі немає репозиторію (`app/`, `conftest.py`, `MockLLM`), тож ні проходження тесту, ні `ruff check app` я не перевіряв. Не стверджую, що тест проходить.
+
+Що не зроблено або потребує вашого рішення:
+
+* Імпорт. Я використав `from tests.triage_support import ...`. Це має працювати при запуску `python -m pytest` з кореня, але в репозиторії я цього не бачив. Якщо в `test_triage_base.py` імпорт інший (наприклад, `from triage_support import ...`), потрібно підправити один рядок.
+* Фікстура `db_path`. Я її не бачив. Те, що вона вказує на тимчасову базу в `tmp_path`, лишається припущенням.
+* Запуск. Запустіть `python -m pytest -q tests/test_triage_skill_task.py` і `python -m ruff check app tests --select E4,E7,E9,F,I` у себе. Якщо щось впаде, надішліть вивід. За Skill, після двох невдалих спроб діагностику далі робите ви.
+* Рішення прийняти зміну — за вами.
+
+```python
+"""AC-08-07 (FR-08, агентний режим): правильно оформлена, але змістовно хибна порада."""
+import json
+
+from app.triage.providers import MockLLM
+from app.triage.service import TriageService
+from tests.triage_support import FRONTEND_LOW, TRI03, call_triage
+
+# TRI-03 — колір рамки справної кнопки; двійник відповідає account/high, що змістовно хибно.
+WRONG_SUGGESTION = {**FRONTEND_LOW, "category": "account", "priority": "high"}
+
+
+def test_ac_08_07_agent_passes_wrong_but_valid_suggestion_unchanged(db_path):
+    finish = json.dumps({"action": "finish", "suggestion": WRONG_SUGGESTION}, ensure_ascii=False)
+    mock = MockLLM(finish)
+    service = TriageService("mock", mock, algorithm="agent")
+
+    # call_triage також перевіряє, що заявка й коментарі після виклику ті самі, що й до нього.
+    response, _ = call_triage(db_path, service, TRI03)
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["suggestion"] == WRONG_SUGGESTION
+    assert body["suggestion"]["category"] == "account"
+    assert body["suggestion"]["priority"] == "high"
+    assert body["source"] == "mock"
+    assert body["fallback_used"] is False
+    assert body["error_code"] is None
+    assert body["needs_review"] is True
+    assert body["retrieved_card_ids"] == []
+    assert service.provider_calls == 1
+    assert len(mock.prompts) == 1
+    assert service.last_actions == ["finish"]
+```
