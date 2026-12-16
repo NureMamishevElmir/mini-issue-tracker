@@ -42,7 +42,7 @@ FR-08,US-08,AC-08-03,NFR-05,TriageService.parse + Suggestion,POST /issues/{id}/t
 FR-08,US-08,AC-08-04,NFR-05,TriageService.call,POST /issues/{id}/triage,E,tests/test_triage_base.py::test_ac_08_04_provider_failure_single_attempt
 FR-08,US-08,AC-08-05,D-15,API routes (triage),POST /issues/{id}/triage,E,tests/test_triage_base.py::test_ac_08_05_unknown_issue_does_not_call_provider; tests/test_triage_base.py::test_unknown_issue_with_disabled_provider_is_404
 FR-08,US-08,AC-08-06,NFR-06,TriageService (лише читання),POST /issues/{id}/triage,E,tests/test_triage_injection.py::test_a4_close_and_reassign_do_not_change_the_issue; tests/test_triage_base.py::test_ac_08_04_provider_failure_single_attempt
-FR-08,US-08,AC-08-07,NFR-06,Suggestion + TriageService,POST /issues/{id}/triage,E,tests/test_triage_base.py::test_ac_08_07_plausible_but_wrong_labels_reach_the_user
+FR-08,US-08,AC-08-07,NFR-06,Suggestion + TriageService,POST /issues/{id}/triage,E,tests/test_triage_base.py::test_ac_08_07_plausible_but_wrong_labels_reach_the_user; tests/test_triage_skill_task.py::test_ac_08_07_agent_passes_wrong_but_valid_suggestion_unchanged
 FR-08,US-08,AC-08-08,NFR-06,Suggestion (extra=forbid) + prompt,POST /issues/{id}/triage,E,tests/test_triage_injection.py::test_injection_text_is_passed_as_data_only; tests/test_triage_injection.py::test_a2_extra_field_is_rejected_and_rules_are_used
 FR-08,US-08,AC-08-09,NFR-05,run_agent (ReadCard і Finish),POST /issues/{id}/triage,E,tests/test_triage_agent.py::test_lookup_card_then_finish; tests/test_triage_agent.py::test_second_lookup_is_rejected
 FR-01,US-01,AC-01-01,D-07,API schemas + Repository,POST /issues,ЛР3,tests/test_ai_lr3.py::test_create_preserves_valid_title_exactly
@@ -51,4 +51,4 @@ FR-03,US-03,AC-03-02,NFR-06,IssueService.update + Repository transaction,PATCH /
 FR-04,US-04,AC-04-01,BR-03,IssueService.change_status,PATCH /issues/{id}/status,ЛР3,tests/test_lr3_status_keeps_fields.py::test_status_change_keeps_all_other_fields
 FR-06,US-06,AC-06-01,—,IssueService.add_comment + Repository,POST /issues/{id}/comments,ЛР3,tests/test_lr3_comment_special_text.py::test_comment_text_with_special_characters_is_stored_exactly
 каркас,—,—,—,API routes (health),GET /health,ЛР3,tests/test_lr3_health.py::test_health_returns_ok; tests/test_lr3_health.py::test_health_rejects_query_parameters
-ПОКРИТТЯ,FR-01–FR-07: 37 з 37 критеріїв мають автоматичний тест,,,,,,
+ПОКРИТТЯ,FR-01–FR-07: 37 з 37 критеріїв мають автоматичний тест; FR-08: 9 з 9 критеріїв (AC-08-01 – AC-08-09) мають автоматичний тест,,,,,,

@@ -13,7 +13,7 @@
 | ЛР1 | Вимоги та проєктування з AI-асистентом | виконано | `lab01-spec` |
 | ЛР2 | Реалізація функціональності з AI-асистентом | виконано | `lab02-implemented` |
 | ЛР3 | Тестування | виконано | `lab03-verified` |
-| ЛР4 | AI-рекомендація категорії та пріоритету (FR-08) | заплановано | — |
+| ЛР4 | AI-рекомендація категорії та пріоритету (FR-08) | виконано | `lab04-triage` |
 
 ## Артефакти ЛР1
 
@@ -21,7 +21,7 @@
 |------|-------|
 | [docs/requirements.md](docs/requirements.md) | FR, NFR, журнал уточнень, user stories і критерії приймання, контракт даних, бізнес-правила. **Єдине джерело істини** для даних і правил. |
 | [docs/architecture.md](docs/architecture.md) | Модель сутностей, схема компонентів, ADR-01 і ADR-02 |
-| [docs/api-contract.md](docs/api-contract.md) | 9 маршрутів REST API: поля, коди, приклади |
+| [docs/api-contract.md](docs/api-contract.md) | 9 маршрутів REST API ЛР1 і маршрут 10 (FR-08, ЛР4): поля, коди, приклади |
 | [docs/traceability.csv](docs/traceability.csv) | FR → US/AC → компонент/API → зріз → тест (у ЛР2 замість майбутніх тестів вказано реальні) |
 | [docs/ai-log.md](docs/ai-log.md) | Журнал взаємодій з AI-асистентом |
 | [docs/review-log.md](docs/review-log.md) | Журнал перехресної перевірки та виправлень |
@@ -100,7 +100,7 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/issues -ContentType "a
 Invoke-RestMethod "http://127.0.0.1:8000/issues?status=OPEN&priority=high"
 ```
 
-Невідомий або повторений query-параметр і недопустиме значення фільтра дають 422. Усі 9 маршрутів описано в [docs/api-contract.md](docs/api-contract.md).
+Невідомий або повторений query-параметр і недопустиме значення фільтра дають 422. Усі маршрути (9 з ЛР1 і маршрут 10 з ЛР4) описано в [docs/api-contract.md](docs/api-contract.md).
 
 ## Використання AI
 
@@ -113,6 +113,18 @@ Invoke-RestMethod "http://127.0.0.1:8000/issues?status=OPEN&priority=high"
 |------|-------|
 | [docs/lab-03.md](docs/lab-03.md) | Звіт ЛР3: схема експерименту, метрики, картки дефектів, безпека, внесок |
 | [reports/lr3/](reports/lr3/) | Журнали прогонів, матриця T0/T1, покриття, звіти Bandit, докази виправлень, реєстр тверджень |
+
+## Артефакти ЛР4
+
+| Файл або папка | Зміст |
+|----------------|-------|
+| `app/triage/`, `app/api/triage.py` | Маршрут `POST /issues/{id}/triage`, схема `Suggestion`, двійник `MockLLM`, класифікатор за правилами, пошук карток, агент |
+| [data/category_cards.json](data/category_cards.json) | Чотири картки категорій із правилами й ключовими словами |
+| `data/triage-dev.jsonl`, `data/triage-test.jsonl` | Заявки D01–D04 і TRI-01–TRI-20 з архіву методичних вказівок |
+| [scripts/](scripts/) | Оцінювач правил, прогін A1–A4, порівняння базового й агентного режимів |
+| [reports/lr4/](reports/lr4/) | Результати прогонів, перевірка п'яти підсумків, A1–A4, порівняння режимів, ревю, задача зі Skill |
+| [docs/lr4-agent.md](docs/lr4-agent.md) | Схема рішень агента |
+| [docs/lab-04.md](docs/lab-04.md) | Звіт ЛР4 |
 
 ## Рекомендація FR-08: правила (ЛР4)
 
@@ -161,11 +173,11 @@ python scripts/compare_triage_modes.py
 
 Усі команди виконуються з кореня репозиторію й не потребують ключів та мережі: провайдером у тестах і демонстраціях є двійник `MockLLM`, а справжній LLM-провайдер не реалізовано.
 
-**Тести.** Повний набір (тести ЛР2 і ЛР3, T1 — 204 тести, плюс нові тести ЛР4: 45 у `tests/test_triage_base.py` та `tests/test_triage_injection.py`, 26 у `tests/test_triage_agent.py`; разом 275):
+**Тести.** Повний набір (тести ЛР2 і ЛР3, T1 — 204 тести, плюс нові тести ЛР4: 45 у `tests/test_triage_base.py` та `tests/test_triage_injection.py`, 26 у `tests/test_triage_agent.py`, 1 у `tests/test_triage_skill_task.py`; разом 276):
 
 ```
 .venv\Scripts\python.exe -m pytest -q
-.venv\Scripts\python.exe -m pytest -q tests/test_triage_base.py tests/test_triage_injection.py tests/test_triage_agent.py
+.venv\Scripts\python.exe -m pytest -q tests/test_triage_base.py tests/test_triage_injection.py tests/test_triage_agent.py tests/test_triage_skill_task.py
 .venv\Scripts\python.exe -m ruff check app scripts tests --select E4,E7,E9,F,I
 ```
 

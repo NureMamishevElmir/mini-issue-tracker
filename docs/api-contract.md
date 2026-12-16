@@ -212,7 +212,7 @@ GET /issues/999/comments
 
 ### 10. `POST /issues/{id}/triage`
 
-- **Path:** `id` заявки. **Тіло:** не потрібне (назву й опис беруть із заявки).
+- **Path:** `id` заявки. **Тіло:** не потрібне (назву й опис беруть із заявки); тіло, якщо його передано, ігнорується.
 - **Порядок:** `422` (некоректний `id`) → `404` (заявки немає, провайдера не викликано) → обробка. Для наявної заявки завжди `200`.
 - **Налаштування:** `TRIAGE_PROVIDER` = `disabled` (типово), `mock` або `llm`; `TRIAGE_ALGORITHM` = `base` (типово) або `agent`.
 - **Успіх `200`:**
@@ -234,7 +234,7 @@ GET /issues/999/comments
 POST /issues/1/triage
 200 OK
 {"issue_id": 1,
- "suggestion": {"category": "frontend", "priority": "low", "summary": "Іконка зміщується на піксель, усі дії працюють."},
+ "suggestion": {"category": "frontend", "priority": "low", "summary": "Після кліку на кнопку Help іконка зміщується на один піксель; усі дії працюють."},
  "source": "rule_based", "fallback_used": true, "error_code": "disabled",
  "needs_review": true, "retrieved_card_ids": [], "latency_ms": 3}
 ```
