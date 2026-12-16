@@ -1,9 +1,23 @@
 {
   "run_id": "dev",
-  "file": "data\\triage-dev.jsonl",
+  "file": "data/triage-dev.jsonl",
+  "mode": "disabled",
   "total": 4,
   "category_correct": 4,
   "priority_correct": 4,
   "both_correct": 4,
-  "hit_at_2": 4
+  "hit_at_2": 4,
+  "category_accuracy": "4/4 = 100.0%",
+  "priority_accuracy": "4/4 = 100.0%",
+  "both_accuracy": "4/4 = 100.0%",
+  "hit_at_2_share": "4/4 = 100.0%",
+  "provider_calls": 0,
+  "schema_valid_share": "N/A (0 спроб виклику провайдера)",
+  "fallback_count": 4,
+  "fallback_share": "4/4 = 100.0%",
+  "latency_ms": {
+    "median": 4.0,
+    "max": 9,
+    "n": 4
+  }
 }

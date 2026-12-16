@@ -1,9 +1,23 @@
 {
   "run_id": "test-v1",
-  "file": "data\\triage-test.jsonl",
+  "file": "data/triage-test.jsonl",
+  "mode": "disabled",
   "total": 20,
   "category_correct": 20,
   "priority_correct": 20,
   "both_correct": 20,
-  "hit_at_2": 20
+  "hit_at_2": 20,
+  "category_accuracy": "20/20 = 100.0%",
+  "priority_accuracy": "20/20 = 100.0%",
+  "both_accuracy": "20/20 = 100.0%",
+  "hit_at_2_share": "20/20 = 100.0%",
+  "provider_calls": 0,
+  "schema_valid_share": "N/A (0 спроб виклику провайдера)",
+  "fallback_count": 20,
+  "fallback_share": "20/20 = 100.0%",
+  "latency_ms": {
+    "median": 3.0,
+    "max": 7,
+    "n": 20
+  }
 }
